@@ -177,89 +177,94 @@ class _CustomersTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final customersAsync = ref.watch(customersProvider);
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showCustomerDialog(context, ref),
-        icon: const Icon(Icons.person_add_outlined),
-        label: const Text('Add Customer'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search by customer name, GSTIN, or district...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-                isDense: true,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  decoration: const InputDecoration(
+                    hintText: 'Search by customer name, GSTIN, or district...',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  onChanged: (v) =>
+                      ref.read(customerSearchProvider.notifier).state = v,
+                ),
               ),
-              onChanged: (v) =>
-                  ref.read(customerSearchProvider.notifier).state = v,
-            ),
+              const SizedBox(width: 10),
+              FilledButton.icon(
+                onPressed: () => _showCustomerDialog(context, ref),
+                icon: const Icon(Icons.person_add_outlined),
+                label: const Text('Add Customer'),
+              ),
+            ],
           ),
-          Expanded(
-            child: customersAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error: $err')),
-              data: (customers) {
-                if (customers.isEmpty) {
-                  return const Center(
-                    child: Text('No customers saved yet. Tap + Add Customer.'),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
-                  itemCount: customers.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final c = customers[index];
-                    return Card(
-                      child: ListTile(
-                        title: Text(
-                          c.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          [
-                            if (c.address.isNotEmpty) c.address,
-                            if (c.district.isNotEmpty || c.state.isNotEmpty)
-                              '${c.district} ${c.state}'.trim(),
-                            if (c.gstin.isNotEmpty) 'GSTIN: ${c.gstin}',
-                          ].join(' • '),
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: 'Edit',
-                              icon: const Icon(Icons.edit_outlined),
-                              onPressed: () => _showCustomerDialog(
-                                context,
-                                ref,
-                                existing: c,
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Delete',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () async {
-                                await BillingRepository.instance
-                                    .deleteCustomer(c.id!);
-                                ref.invalidate(customersProvider);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+        ),
+        Expanded(
+          child: customersAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(child: Text('Error: $err')),
+            data: (customers) {
+              if (customers.isEmpty) {
+                return const Center(
+                  child: Text('No customers saved yet. Tap Add Customer.'),
                 );
-              },
-            ),
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                itemCount: customers.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final c = customers[index];
+                  return Card(
+                    child: ListTile(
+                      title: Text(
+                        c.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        [
+                          if (c.address.isNotEmpty) c.address,
+                          if (c.district.isNotEmpty || c.state.isNotEmpty)
+                            '${c.district} ${c.state}'.trim(),
+                          if (c.gstin.isNotEmpty) 'GSTIN: ${c.gstin}',
+                        ].join(' • '),
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Edit',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _showCustomerDialog(
+                              context,
+                              ref,
+                              existing: c,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () async {
+                              await BillingRepository.instance
+                                  .deleteCustomer(c.id!);
+                              ref.invalidate(customersProvider);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -407,84 +412,89 @@ class _ProductsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final productsAsync = ref.watch(productsProvider);
 
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showProductDialog(context, ref),
-        icon: const Icon(Icons.add),
-        label: const Text('Add Product'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search by item name or HSN code...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-                isDense: true,
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  decoration: const InputDecoration(
+                    hintText: 'Search by item name or HSN code...',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  onChanged: (v) =>
+                      ref.read(productSearchProvider.notifier).state = v,
+                ),
               ),
-              onChanged: (v) =>
-                  ref.read(productSearchProvider.notifier).state = v,
-            ),
+              const SizedBox(width: 10),
+              FilledButton.icon(
+                onPressed: () => _showProductDialog(context, ref),
+                icon: const Icon(Icons.add),
+                label: const Text('Add Product'),
+              ),
+            ],
           ),
-          Expanded(
-            child: productsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text('Error: $err')),
-              data: (products) {
-                if (products.isEmpty) {
-                  return const Center(
-                    child: Text('No products saved yet. Tap + Add Product.'),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
-                  itemCount: products.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final p = products[index];
-                    return Card(
-                      child: ListTile(
-                        title: Text(
-                          p.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        subtitle: Text(
-                          'HSN: ${p.hsnCode.isEmpty ? '-' : p.hsnCode} • Rate: ₹${p.rate.toStringAsFixed(2)} • GST: ${p.cgstRate + p.sgstRate}%',
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              tooltip: 'Edit',
-                              icon: const Icon(Icons.edit_outlined),
-                              onPressed: () => _showProductDialog(
-                                context,
-                                ref,
-                                existing: p,
-                              ),
-                            ),
-                            IconButton(
-                              tooltip: 'Delete',
-                              icon: const Icon(Icons.delete_outline),
-                              onPressed: () async {
-                                await BillingRepository.instance
-                                    .deleteProduct(p.id!);
-                                ref.invalidate(productsProvider);
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+        ),
+        Expanded(
+          child: productsAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(child: Text('Error: $err')),
+            data: (products) {
+              if (products.isEmpty) {
+                return const Center(
+                  child: Text('No products saved yet. Tap Add Product.'),
                 );
-              },
-            ),
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+                itemCount: products.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final p = products[index];
+                  return Card(
+                    child: ListTile(
+                      title: Text(
+                        p.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        'HSN: ${p.hsnCode.isEmpty ? '-' : p.hsnCode} • Rate: ₹${p.rate.toStringAsFixed(2)} • GST: ${p.cgstRate + p.sgstRate}%',
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Edit',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => _showProductDialog(
+                              context,
+                              ref,
+                              existing: p,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () async {
+                              await BillingRepository.instance
+                                  .deleteProduct(p.id!);
+                              ref.invalidate(productsProvider);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

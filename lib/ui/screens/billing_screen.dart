@@ -517,13 +517,16 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
                     ),
                     const SizedBox(height: 12),
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 6,
+                        alignment: WrapAlignment.spaceBetween,
                         children: [
                           Text(
                             'Taxable: ₹${previewItem.taxableAmount.toStringAsFixed(2)}',
@@ -1165,18 +1168,28 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-                fontSize: bold ? 16 : 13.5,
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+                  fontSize: bold ? 15 : 13.5,
+                ),
               ),
             ),
-            Text(
-              value,
-              style: TextStyle(
-                fontWeight: bold ? FontWeight.bold : FontWeight.w600,
-                fontSize: bold ? 16 : 13.5,
+            const SizedBox(width: 8),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    fontWeight: bold ? FontWeight.bold : FontWeight.w600,
+                    fontSize: bold ? 15 : 13.5,
+                  ),
+                ),
               ),
             ),
           ],
