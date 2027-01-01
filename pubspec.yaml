@@ -1,0 +1,34 @@
+name: gst_billing_system
+description: "GST Tax Invoice Billing System for Windows and Mobile with Tadka-style offline activation."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  sqflite: ^2.4.1
+  sqflite_common_ffi: ^2.4.0+3
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  intl: ^0.20.3
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  file_picker: ^10.1.2
+  crypto: ^3.0.6
+
+dependency_overrides:
+  archive: ^4.7.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
