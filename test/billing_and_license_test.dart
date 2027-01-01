@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gst_billing_system/data/db/database_helper.dart';
 import 'package:gst_billing_system/data/models/billing_models.dart';
+import 'package:gst_billing_system/data/repositories/billing_repository.dart';
 import 'package:gst_billing_system/services/invoice_pdf_service.dart';
 import 'package:gst_billing_system/services/license_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -169,6 +170,87 @@ void main() {
       expect(after.isActivated, isTrue);
       expect(after.customerName, 'Akshar Elektrotekniks');
       expect(after.daysRemaining, 365);
+    });
+
+    test('protects against clock rollback and flags 14-day expiry window',
+        () async {
+      final requestCode = await LicenseService.instance.getRequestCode();
+      final start = DateTime(2027, 1, 1);
+      final expiry = DateTime(2027, 1, 15); // 14 days
+      final key = LicenseService.computeExpectedActivationKey(
+        requestCode,
+        expiryDate: expiry,
+      );
+      await LicenseService.instance.activate(
+        activationKey: key,
+        now: start,
+      );
+
+      final info = await LicenseService.instance.checkLicense(now: start);
+      expect(info.isActivated, isTrue);
+      expect(info.isExpiringSoon, isTrue);
+
+      // Advance time past expiry
+      final afterExpiry =
+          await LicenseService.instance.checkLicense(now: DateTime(2027, 1, 20));
+      expect(afterExpiry.isActivated, isFalse);
+      expect(afterExpiry.isExpired, isTrue);
+
+      // Roll clock back to before expiry: last_seen blocks rollback
+      final rolledBack =
+          await LicenseService.instance.checkLicense(now: DateTime(2027, 1, 5));
+      expect(rolledBack.isActivated, isFalse);
+      expect(rolledBack.isExpired, isTrue);
+    });
+  });
+
+  group('Repository & Multi-Page PDF Edge Cases', () {
+    test('increments nextInvoiceNo cleanly even with digits in prefix',
+        () async {
+      await BillingRepository.instance.saveInvoice(
+        Invoice(
+          invoiceNo: 'FY26/69',
+          invoiceDate: DateTime(2027, 1, 1),
+          customerName: 'PREFIX TEST',
+          items: const [
+            InvoiceItem(
+              srNo: 1,
+              particulars: 'ITEM',
+              qty: 1,
+              rate: 100,
+            ),
+          ],
+        ),
+      );
+      final settings = await BillingRepository.instance.getCompanySettings();
+      expect(settings.nextInvoiceNo, 70);
+    });
+
+    test('generates multi-page PDF for 35 line items without overflow',
+        () async {
+      final items = List.generate(
+        35,
+        (i) => InvoiceItem(
+          srNo: i + 1,
+          particulars: 'BULK ITEM ${i + 1}',
+          hsnCode: '83024900',
+          qty: 2,
+          rate: 500,
+          cgstRate: 9,
+          sgstRate: 9,
+        ),
+      );
+      final bytes = await InvoicePdfService.generateInvoicePdf(
+        invoice: Invoice(
+          invoiceNo: 'MULTI-35',
+          invoiceDate: DateTime(2027, 1, 1),
+          customerName: 'BULK CORP',
+          items: items,
+        ),
+        settings: const CompanySettings(),
+      );
+      expect(bytes, isNotEmpty);
+      expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     });
   });
 }

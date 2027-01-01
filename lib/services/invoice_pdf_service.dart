@@ -63,113 +63,163 @@ class InvoicePdfService {
     final cgstRateLabel = _fmtRateLabel(invoice.uniformCgstRate);
     final sgstRateLabel = _fmtRateLabel(invoice.uniformSgstRate);
 
-    doc.addPage(
-      pw.Page(
-        pageFormat: PdfPageFormat.a4,
-        margin: const pw.EdgeInsets.all(22),
-        build: (context) {
-          return pw.Container(
-            decoration: pw.BoxDecoration(
-              border: pw.Border.all(color: PdfColors.black, width: 1.1),
-            ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-              children: [
-                // 1. Company Header
-                _buildCompanyHeader(settings, logoImage),
-
-                // 2. Blue Accent Bar
-                pw.Container(
-                  height: 13,
-                  decoration: pw.BoxDecoration(
-                    color: accentColor,
-                    border: pw.Border(top: borderSide, bottom: borderSide),
+    if (invoice.items.length <= 22) {
+      doc.addPage(
+        pw.Page(
+          pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(22),
+          build: (context) {
+            return pw.Container(
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.black, width: 1.1),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                children: [
+                  _buildCompanyHeader(settings, logoImage),
+                  pw.Container(
+                    height: 13,
+                    decoration: pw.BoxDecoration(
+                      color: accentColor,
+                      border: pw.Border(top: borderSide, bottom: borderSide),
+                    ),
                   ),
-                ),
-
-                // 3. Cash/Debit Memo | TAX INVOICE | Original/Duplicate/Triplicate
-                pw.Container(
-                  padding: const pw.EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 4,
+                  _buildTitleStrip(invoice, borderSide),
+                  _buildMetaGrid(invoice, borderSide),
+                  pw.Expanded(
+                    child: _buildItemsTable(
+                      invoice: invoice,
+                      emptyRowCount: emptyRowCount,
+                      thinBorder: thinBorder,
+                    ),
                   ),
-                  decoration: pw.BoxDecoration(
-                    border: pw.Border(bottom: borderSide),
-                  ),
-                  child: pw.Row(
-                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: pw.CrossAxisAlignment.center,
-                    children: [
-                      pw.Expanded(
-                        flex: 3,
-                        child: pw.Text(
-                          invoice.memoType,
-                          style: const pw.TextStyle(fontSize: 8.5),
-                        ),
-                      ),
-                      pw.Expanded(
-                        flex: 4,
-                        child: pw.Center(
-                          child: pw.Text(
-                            'TAX INVOICE',
-                            style: pw.TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: pw.FontWeight.bold,
-                              decoration: pw.TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ),
-                      pw.Expanded(
-                        flex: 3,
-                        child: pw.Align(
-                          alignment: pw.Alignment.centerRight,
-                          child: pw.Text(
-                            invoice.copyLabel,
-                            style: const pw.TextStyle(fontSize: 8),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 4. Customer & Invoice Metadata Grid
-                _buildMetaGrid(invoice, borderSide),
-
-                // 5. Line Items Table
-                pw.Expanded(
-                  child: _buildItemsTable(
+                  _buildTotalsAndBankSection(
                     invoice: invoice,
-                    emptyRowCount: emptyRowCount,
-                    thinBorder: thinBorder,
+                    settings: settings,
+                    accentColor: accentColor,
+                    borderSide: borderSide,
+                    cgstRateLabel: cgstRateLabel,
+                    sgstRateLabel: sgstRateLabel,
                   ),
-                ),
-
-                // 6. Bank Details & Totals Grid
-                _buildTotalsAndBankSection(
-                  invoice: invoice,
-                  settings: settings,
-                  accentColor: accentColor,
-                  borderSide: borderSide,
-                  cgstRateLabel: cgstRateLabel,
-                  sgstRateLabel: sgstRateLabel,
-                ),
-
-                // 7. Terms & Conditions + Stamp + Signatures
-                _buildFooterSection(
-                  settings: settings,
-                  stampImage: stampImage,
-                  borderSide: borderSide,
-                ),
-              ],
+                  _buildFooterSection(
+                    settings: settings,
+                    stampImage: stampImage,
+                    borderSide: borderSide,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    } else {
+      doc.addPage(
+        pw.MultiPage(
+          pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(22),
+          build: (context) => [
+            pw.Container(
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.black, width: 1.1),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                children: [
+                  _buildCompanyHeader(settings, logoImage),
+                  pw.Container(
+                    height: 13,
+                    decoration: pw.BoxDecoration(
+                      color: accentColor,
+                      border: pw.Border(top: borderSide, bottom: borderSide),
+                    ),
+                  ),
+                  _buildTitleStrip(invoice, borderSide),
+                  _buildMetaGrid(invoice, borderSide),
+                ],
+              ),
             ),
-          );
-        },
-      ),
-    );
+            _buildItemsTable(
+              invoice: invoice,
+              emptyRowCount: 0,
+              thinBorder: thinBorder,
+            ),
+            pw.Container(
+              decoration: pw.BoxDecoration(
+                border: pw.Border.all(color: PdfColors.black, width: 1.1),
+              ),
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                children: [
+                  _buildTotalsAndBankSection(
+                    invoice: invoice,
+                    settings: settings,
+                    accentColor: accentColor,
+                    borderSide: borderSide,
+                    cgstRateLabel: cgstRateLabel,
+                    sgstRateLabel: sgstRateLabel,
+                  ),
+                  _buildFooterSection(
+                    settings: settings,
+                    stampImage: stampImage,
+                    borderSide: borderSide,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return doc.save();
+  }
+
+  static pw.Widget _buildTitleStrip(
+    Invoice invoice,
+    pw.BorderSide borderSide,
+  ) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: pw.BoxDecoration(
+        border: pw.Border(bottom: borderSide),
+      ),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: pw.CrossAxisAlignment.center,
+        children: [
+          pw.Expanded(
+            flex: 3,
+            child: pw.Text(
+              invoice.memoType,
+              style: const pw.TextStyle(fontSize: 8.5),
+            ),
+          ),
+          pw.Expanded(
+            flex: 4,
+            child: pw.Center(
+              child: pw.Text(
+                'TAX INVOICE',
+                style: pw.TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: pw.FontWeight.bold,
+                  decoration: pw.TextDecoration.underline,
+                ),
+              ),
+            ),
+          ),
+          pw.Expanded(
+            flex: 3,
+            child: pw.Align(
+              alignment: pw.Alignment.centerRight,
+              child: pw.Text(
+                invoice.copyLabel,
+                style: const pw.TextStyle(fontSize: 8),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   static pw.Widget _buildCompanyHeader(

@@ -179,9 +179,11 @@ class BillingRepository {
           final currentNext = rows.isEmpty
               ? 1
               : (int.tryParse(rows.first['value'] as String) ?? 1);
-          final numericPart = int.tryParse(
-            invoice.invoiceNo.replaceAll(RegExp(r'[^0-9]'), ''),
-          );
+          final trailingMatch =
+              RegExp(r'(\d+)$').firstMatch(invoice.invoiceNo.trim());
+          final numericPart = trailingMatch != null
+              ? int.tryParse(trailingMatch.group(1)!)
+              : null;
           final nextVal = (numericPart != null && numericPart >= currentNext)
               ? numericPart + 1
               : currentNext + 1;

@@ -569,14 +569,18 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
               FilledButton(
                 onPressed: () async {
                   if (nameCtrl.text.trim().isEmpty) return;
+                  final parsedQty = double.tryParse(qtyCtrl.text.trim()) ?? 1;
+                  final parsedRate = double.tryParse(rateCtrl.text.trim()) ?? 0;
+                  final parsedCgst = double.tryParse(cgstCtrl.text.trim()) ?? 0;
+                  final parsedSgst = double.tryParse(sgstCtrl.text.trim()) ?? 0;
                   final item = InvoiceItem(
                     srNo: (editIndex ?? _items.length) + 1,
                     particulars: nameCtrl.text.trim(),
                     hsnCode: hsnCtrl.text.trim(),
-                    qty: double.tryParse(qtyCtrl.text.trim()) ?? 1,
-                    rate: double.tryParse(rateCtrl.text.trim()) ?? 0,
-                    cgstRate: double.tryParse(cgstCtrl.text.trim()) ?? 0,
-                    sgstRate: double.tryParse(sgstCtrl.text.trim()) ?? 0,
+                    qty: parsedQty <= 0 ? 1 : parsedQty,
+                    rate: parsedRate < 0 ? 0 : parsedRate,
+                    cgstRate: parsedCgst < 0 ? 0 : parsedCgst,
+                    sgstRate: parsedSgst < 0 ? 0 : parsedSgst,
                   );
                   if (saveToMaster) {
                     await BillingRepository.instance.saveProduct(
@@ -642,7 +646,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
         incrementInvoiceCounter: _editingInvoiceId == null,
       );
       ref.invalidate(invoicesProvider);
-      await ref.refresh(companySettingsProvider.future);
+      final _ = await ref.refresh(companySettingsProvider.future);
       if (mounted) {
         setState(() => _editingInvoiceId = saved.id);
         ScaffoldMessenger.of(context).showSnackBar(
