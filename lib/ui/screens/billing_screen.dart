@@ -642,7 +642,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> {
         incrementInvoiceCounter: _editingInvoiceId == null,
       );
       ref.invalidate(invoicesProvider);
-      ref.invalidate(companySettingsProvider);
+      await ref.refresh(companySettingsProvider.future);
       if (mounted) {
         setState(() => _editingInvoiceId = saved.id);
         ScaffoldMessenger.of(context).showSnackBar(
